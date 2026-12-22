@@ -11,7 +11,7 @@
 - [x] Inspect ELF headers, sections, segments and symbols
 
 ## Next
-- [ ] Correct boot entry and stack initialization
+- [x] Correct boot entry and stack initialization
 - [ ] Integrate Limine boot protocol
 - [ ] Configure UEFI boot
 - [x] Install QEMU on D:
