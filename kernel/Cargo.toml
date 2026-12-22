@@ -11,3 +11,6 @@ panic = "abort"
 opt-level = 2
 lto = true
 codegen-units = 1
+
+[dependencies]
+limine = "0.6.3"

@@ -12,7 +12,7 @@
 
 ## Next
 - [x] Correct boot entry and stack initialization
-- [ ] Integrate Limine boot protocol
+- [x] Integrate Limine boot protocol
 - [ ] Configure UEFI boot
 - [x] Install QEMU on D:
 - [ ] Boot test
