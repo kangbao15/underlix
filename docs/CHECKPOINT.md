@@ -14,5 +14,5 @@
 - [ ] Correct boot entry and stack initialization
 - [ ] Integrate Limine boot protocol
 - [ ] Configure UEFI boot
-- [ ] Install QEMU on D:
+- [x] Install QEMU on D:
 - [ ] Boot test
