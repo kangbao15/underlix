@@ -9,6 +9,7 @@ use limine::{BaseRevision, RequestsEndMarker, RequestsStartMarker};
 
 mod gdt;
 mod interrupts;
+mod pic;
 
 #[used]
 #[link_section = ".requests_start_marker"]
@@ -102,6 +103,16 @@ pub extern "C" fn kernel_main() -> ! {
     x86_64::instructions::interrupts::int3();
     unsafe {
         serial_write("UNDERLIX: RESUMED AFTER BREAKPOINT - CONTROL FLOW INTACT\r\n");
+    }
+
+    pic::init();
+    unsafe {
+        serial_write("UNDERLIX: PIC REMAPPED (IRQ -> vectors 32-47)\r\n");
+    }
+
+    x86_64::instructions::interrupts::enable();
+    unsafe {
+        serial_write("UNDERLIX: INTERRUPTS ENABLED\r\n");
     }
 
     loop {

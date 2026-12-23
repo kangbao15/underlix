@@ -21,5 +21,5 @@
 - [x] Own GDT + TSS (double-fault IST stack)
 - [x] Own IDT with exception handlers
 - [x] Verify breakpoint exception caught correctly
-- [ ] PIC remap + timer interrupt
+- [x] PIC remap + timer interrupt
 - [ ] Physical memory manager
