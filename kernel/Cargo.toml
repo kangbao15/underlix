@@ -14,3 +14,4 @@ codegen-units = 1
 
 [dependencies]
 limine = "0.6.3"
+x86_64 = "0.15"

@@ -16,3 +16,10 @@
 - [x] Configure UEFI boot
 - [x] Install QEMU on D:
 - [x] Boot test
+
+## Phase 2: Kernel core
+- [x] Own GDT + TSS (double-fault IST stack)
+- [x] Own IDT with exception handlers
+- [x] Verify breakpoint exception caught correctly
+- [ ] PIC remap + timer interrupt
+- [ ] Physical memory manager

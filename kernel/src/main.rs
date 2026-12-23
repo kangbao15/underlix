@@ -1,10 +1,14 @@
 #![no_std]
 #![no_main]
+#![feature(abi_x86_interrupt)]
 
 use core::arch::{asm, global_asm};
 use core::panic::PanicInfo;
 
 use limine::{BaseRevision, RequestsEndMarker, RequestsStartMarker};
+
+mod gdt;
+mod interrupts;
 
 #[used]
 #[link_section = ".requests_start_marker"]
@@ -37,7 +41,7 @@ global_asm!(
     "    jmp 1b",
 );
 
-unsafe fn serial_init() {
+pub(crate) unsafe fn serial_init() {
     unsafe {
         for (port, value) in [
             (0x3F9u16, 0x00u8),
@@ -53,7 +57,7 @@ unsafe fn serial_init() {
     }
 }
 
-unsafe fn serial_write(text: &str) {
+pub(crate) unsafe fn serial_write(text: &str) {
     for byte in text.bytes() {
         loop {
             let status: u8;
@@ -70,23 +74,35 @@ unsafe fn serial_write(text: &str) {
         }
     }
 }
+
 #[no_mangle]
 pub extern "C" fn kernel_main() -> ! {
-    unsafe { serial_init(); serial_write("UNDERLIX: KERNEL MAIN ENTERED\r\n"); }
+    unsafe {
+        serial_init();
+        serial_write("UNDERLIX: KERNEL MAIN ENTERED\r\n");
+    }
+
     unsafe {
         match BASE_REVISION.actual_revision() {
-            Some(0) => serial_write("UNDERLIX: ACTUAL REVISION 0\r\n"),
-            Some(1) => serial_write("UNDERLIX: ACTUAL REVISION 1\r\n"),
-            Some(2) => serial_write("UNDERLIX: ACTUAL REVISION 2\r\n"),
-            Some(3) => serial_write("UNDERLIX: ACTUAL REVISION 3\r\n"),
-            Some(4) => serial_write("UNDERLIX: ACTUAL REVISION 4\r\n"),
-            Some(5) => serial_write("UNDERLIX: ACTUAL REVISION 5\r\n"),
-            Some(6) => serial_write("UNDERLIX: ACTUAL REVISION 6\r\n"),
-            Some(_) => serial_write("UNDERLIX: OTHER REVISION\r\n"),
-            None => serial_write("UNDERLIX: REVISION NOT REPORTED\r\n"),
+            Some(rev) if rev <= 6 => serial_write("UNDERLIX: BASE REVISION OK\r\n"),
+            _ => serial_write("UNDERLIX: BASE REVISION UNSUPPORTED\r\n"),
         }
     }
-    unsafe { serial_write("UNDERLIX: BASE REVISION OK\r\n"); }
+
+    gdt::init();
+    unsafe {
+        serial_write("UNDERLIX: GDT + TSS LOADED\r\n");
+    }
+
+    interrupts::init();
+    unsafe {
+        serial_write("UNDERLIX: IDT LOADED\r\n");
+    }
+
+    x86_64::instructions::interrupts::int3();
+    unsafe {
+        serial_write("UNDERLIX: RESUMED AFTER BREAKPOINT - CONTROL FLOW INTACT\r\n");
+    }
 
     loop {
         unsafe {
@@ -97,6 +113,9 @@ pub extern "C" fn kernel_main() -> ! {
 
 #[panic_handler]
 fn panic(_info: &PanicInfo) -> ! {
+    unsafe {
+        serial_write("UNDERLIX: PANIC\r\n");
+    }
     loop {
         unsafe {
             asm!("cli", "hlt", options(nomem, nostack));
