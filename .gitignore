@@ -2,3 +2,8 @@
 /target/
 *.iso
 *.img
+
+iso_root/
+
+qemu-vars.fd
+qemu.log
