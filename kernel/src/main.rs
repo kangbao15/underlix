@@ -2,6 +2,8 @@
 #![no_main]
 #![feature(abi_x86_interrupt)]
 
+extern crate alloc;
+
 use core::arch::{asm, global_asm};
 use core::panic::PanicInfo;
 
@@ -10,6 +12,7 @@ use limine::{BaseRevision, RequestsEndMarker, RequestsStartMarker};
 mod gdt;
 mod interrupts;
 mod pic;
+mod memory;
 
 #[used]
 #[link_section = ".requests_start_marker"]
@@ -110,6 +113,28 @@ pub extern "C" fn kernel_main() -> ! {
         serial_write("UNDERLIX: PIC REMAPPED (IRQ -> vectors 32-47)\r\n");
     }
 
+    memory::pmm::init();
+    unsafe {
+        serial_write("UNDERLIX: PMM INITIALIZED\r\n");
+    }
+
+    memory::heap::init();
+    unsafe {
+        serial_write("UNDERLIX: HEAP INITIALIZED\r\n");
+    }
+
+    {
+        let mut v = alloc::vec::Vec::new();
+        v.push(1u32);
+        v.push(2u32);
+        v.push(3u32);
+        let sum: u32 = v.iter().sum();
+        if sum == 6 {
+            unsafe { serial_write("UNDERLIX: HEAP TEST OK (vec sum = 6)\r\n"); }
+        } else {
+            unsafe { serial_write("UNDERLIX: HEAP TEST FAILED\r\n"); }
+        }
+    }
     x86_64::instructions::interrupts::enable();
     unsafe {
         serial_write("UNDERLIX: INTERRUPTS ENABLED\r\n");
