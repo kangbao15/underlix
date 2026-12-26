@@ -135,6 +135,13 @@ pub extern "C" fn kernel_main() -> ! {
             unsafe { serial_write("UNDERLIX: HEAP TEST FAILED\r\n"); }
         }
     }
+    let mut vmm_mapper = unsafe { memory::vmm::init_mapper() };
+    if memory::vmm::run_test(&mut vmm_mapper) {
+        unsafe { serial_write("UNDERLIX: VMM TEST OK (mapped page, wrote/read 0xDEADBEEF)\r\n"); }
+    } else {
+        unsafe { serial_write("UNDERLIX: VMM TEST FAILED\r\n"); }
+    }
+
     x86_64::instructions::interrupts::enable();
     unsafe {
         serial_write("UNDERLIX: INTERRUPTS ENABLED\r\n");
