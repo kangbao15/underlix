@@ -13,6 +13,7 @@ mod gdt;
 mod interrupts;
 mod pic;
 mod memory;
+mod drivers;
 
 #[used]
 #[link_section = ".requests_start_marker"]
@@ -141,6 +142,18 @@ pub extern "C" fn kernel_main() -> ! {
     } else {
         unsafe { serial_write("UNDERLIX: VMM TEST FAILED\r\n"); }
     }
+
+    if drivers::ahci::init(&mut vmm_mapper) {
+        let mut sector = [0u8; 512];
+        if drivers::ahci::read_sector(0, &mut sector) && sector[510] == 0x55 && sector[511] == 0xAA {
+            unsafe { serial_write("UNDERLIX: AHCI TEST OK (read sector 0, boot signature 0x55AA found)\r\n"); }
+        } else {
+            unsafe { serial_write("UNDERLIX: AHCI TEST FAILED (bad sector or signature)\r\n"); }
+        }
+    } else {
+        unsafe { serial_write("UNDERLIX: AHCI INIT FAILED\r\n"); }
+    }
+
 
     x86_64::instructions::interrupts::enable();
     unsafe {
