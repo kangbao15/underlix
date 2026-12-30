@@ -1,0 +1,8 @@
+{
+  "name": "Underlix Linux (Arch base)",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "remoteUser": "vscode",
+  "postCreateCommand": "sudo pacman -Syu --noconfirm"
+}
