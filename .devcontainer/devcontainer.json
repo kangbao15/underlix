@@ -4,5 +4,6 @@
     "dockerfile": "Dockerfile"
   },
   "remoteUser": "vscode",
+  "runArgs": ["--privileged"],
   "postCreateCommand": "sudo pacman -Syu --noconfirm"
 }
