@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Underlix Linux - ten lenh cho nguoi dung cuoi, goi thang pacman ben duoi.
+# AUR helper/hook/script noi bo van goi "pacman" truc tiep, khong doi gi ca.
+exec pacman "$@"

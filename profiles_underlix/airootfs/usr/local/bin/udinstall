@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Underlix Linux installer. Hien tai goi thang archinstall ben duoi;
+# cac cai thien an toan/UX rieng cua Underlix se them sau, chua lam o buoc nay.
+exec archinstall "$@"
