@@ -1,4 +1,52 @@
 #!/usr/bin/env bash
-# Underlix Linux installer. Hien tai goi thang archinstall ben duoi;
-# cac cai thien an toan/UX rieng cua Underlix se them sau, chua lam o buoc nay.
+set -euo pipefail
+
+echo "=================================================="
+echo " Underlix Linux Installer (udinstall)"
+echo "=================================================="
+echo
+echo "Before starting, review the disks on this machine carefully."
+echo "Installing will ERASE data on whichever disk you choose inside the installer."
+echo
+lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT,MODEL
+echo
+echo "Make sure you know EXACTLY which device (e.g. sda, nvme0n1) you intend to use."
+echo
+
+read -rp "Type the device name you plan to install to (e.g. sda), or 'cancel' to abort: " TARGET_DEV
+
+if [[ "$TARGET_DEV" == "cancel" ]]; then
+    echo "Cancelled. No changes made."
+    exit 0
+fi
+
+DEV_PATH="/dev/${TARGET_DEV}"
+
+if [[ ! -b "$DEV_PATH" ]]; then
+    echo "Error: $DEV_PATH is not a valid block device. Aborting for safety."
+    exit 1
+fi
+
+echo
+echo "You selected: $DEV_PATH"
+lsblk "$DEV_PATH" -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT,MODEL
+echo
+echo "!!! WARNING !!!"
+echo "Continuing into the installer means archinstall may partition and ERASE $DEV_PATH."
+echo "This cannot be undone."
+echo
+read -rp "Type exactly: ERASE ${TARGET_DEV}   to continue, or press Enter to cancel: " CONFIRM
+
+if [[ "$CONFIRM" != "ERASE ${TARGET_DEV}" ]]; then
+    echo "Confirmation did not match. Cancelled. No changes made."
+    exit 0
+fi
+
+echo
+echo "Confirmed. Launching archinstall now."
+echo "IMPORTANT: when archinstall asks you to select a disk, choose $DEV_PATH again."
+echo "This confirmation screen does NOT select the disk for you inside archinstall."
+echo
+sleep 2
+
 exec archinstall "$@"
