@@ -1,7 +1,7 @@
 To install Underlix Linux, run: udinstall
 
 For Wi-Fi, authenticate to the wireless network using the iwctl utility.
-Ethernet, WLAN and WWAN interfaces using DHCP should work automatically.
+Ethernet and WLAN interfaces using DHCP should work automatically.
 
 Package manager: ud (e.g. "ud -Syu" to update)
 
