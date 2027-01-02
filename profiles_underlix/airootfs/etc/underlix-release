@@ -1,0 +1,5 @@
+NAME="Underlix Linux"
+PRETTY_NAME="Underlix Linux"
+ID=underlix
+ID_LIKE=arch
+BUILD_ID=rolling
