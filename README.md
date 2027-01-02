@@ -27,15 +27,6 @@ Developed entirely inside [GitHub Codespaces](https://github.com/features/codesp
 - QEMU (development/testing)
 - Real hardware testing planned once the distro is stable (Dell Inspiron 3543 — Wi-Fi via Dell Wireless 1705, wired via Realtek PCIe FE)
 
-## Roadmap
-
-- [x] Rebrand identity (os-release, GRUB menu, motd, boot splash)
-- [x] Trim default package set
-- [x] Custom package repo (udpkg)
-- [ ] `ud` repo integration testing
-- [ ] Custom desktop environment
-- [ ] Real hardware testing
-
 ## Credits
 
 Built and maintained by [kangbao15](https://github.com/kangbao15). Based on [Arch Linux](https://archlinux.org).
